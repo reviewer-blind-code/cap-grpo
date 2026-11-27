@@ -16,6 +16,8 @@ record.
 | `_stage2a.sh` | the launcher for tests 2-2 and 2-3 and their evaluation |
 | `_rerun21.sh` | the launcher for the repeat of test 2-1 |
 | `_grid_full.sh` | the launcher that evaluated the epoch's final checkpoint |
+| `_test2b.sh` | test 2b: the hybrid reward from checkpoint-14406 |
+| `_test2b_v2.sh` | test 2b control: the same, with no per-constraint penalty |
 
 `scripts/15_stage2_controls.py` recomputes every Stage 2 number in the README
 from the raw data folder, and that one does run here.

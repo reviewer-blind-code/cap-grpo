@@ -235,9 +235,45 @@ selection on loss affects every comparison reported here, so the 1.24 cannot be
 assigned in full to reinforcement learning until it is measured from the best
 available starting point.
 
-The next step is the same evaluation across the other 48 retained checkpoints,
-selection of a starting point on validity rather than loss, and the reward run
-repeated from that point.
+The reward run was repeated from that checkpoint; **Test 2b** below reports it.
+Sweeping the other 48 retained checkpoints would be descriptive only: selecting a
+starting point by its validity on this grid, and then reporting validity on the
+same grid, would be selection on the evaluation set. The end of the epoch is used
+instead, because it requires no selection at all.
+
+## Test 2b: the reward from the completed-epoch checkpoint
+
+Both arms start from `checkpoint-14406` and get exactly what every earlier
+reward run got: 2,000 records, 500 optimizer updates, K=4, lr 5e-6, KL 0.05,
+temperature 0.7, seed 42. About 14 hours each on one RTX 4090.
+
+| From step 14,406 | Valid | Change | Gap on pairs both solve | p |
+|---|---|---|---|---|
+| **hybrid** — penalty, coverage gate, makespan | **56.70 %** | +8.97 pp | −0.56 pp | 0.0019 |
+| **no penalty** — feasibility and makespan only | 52.66 % | +4.92 pp | **−1.04 pp** | 1.3e-5 |
+| for comparison, hybrid from step 9,800 | 49.98 % | +6.68 pp | −1.24 pp | 0.0015 |
+
+Two things follow.
+
+- **About half of the reward's gap effect was the checkpoint.** The pre-registered
+  falsification condition was that the reward adds nothing once it starts from the
+  best available checkpoint. It did not collapse, but it halved: −0.56 against the
+  −1.24 measured from step 9,800. Validity went the other way — the reward moves it
+  +8.97 points from the better checkpoint against +6.68 from the worse one, so that
+  effect never rested on a poor starting point. The two stages are additive: together
+  +13.41 points of validity and a paired gap improvement of 2.05, at p 1.6e-12.
+- **The penalty buys validity and costs quality.** Head to head it is worth +4.04
+  points of validity (p 4e-7) and gives back 0.52 of gap (p 1e-4). Neither design
+  dominates. This also agrees with the reward-term ablation: the makespan term carries
+  the gap, the penalty does not. From step 9,800 the no-penalty design's gap effect had
+  been −0.73 at p 0.52, indistinguishable from zero; the better checkpoint made it
+  visible.
+
+The equal-budget supervised control still leads on validity at 69.49 %.
+
+`scripts/as_run/_test2b.sh` and `_test2b_v2.sh` are the launchers as they ran, and
+`training_logs/stage2/test_2b_reward_from_full_epoch/` holds both trainer states and
+console logs.
 
 `python scripts/16_checkpoint_selection.py` recomputes every number in this
 section from `07_checkpoint_selection/` in the raw folder.
@@ -262,7 +298,9 @@ JSSP-SLM-raw/
       main_grid/           25,025 answers, full text, 11 models x 5 seeds x 455
       passk/               57,600 samples, twice: verdicts as reported, and a
                            repeat that kept the text
-      sm_heldout/          9,000 answers on 225 held-out StarJob problems
+      sm_heldout/          9,000 answers on 225 in-distribution StarJob
+                           problems — NOT held out: 221 of the 225 are in the
+                           supervised training split (measured 2026-11-25)
       probes/              duration scaling, token budget, prompt sensitivity,
                            the base model with one worked example
       hosted_models/       stored answers of the hosted models
@@ -555,7 +593,8 @@ python scripts/04_eval_ood.py --model-path ... --dataset ft
 # Only Lawrence instances (la01-la10, la16-la20)
 python scripts/04_eval_ood.py --model-path ... --dataset la
 
-# In-distribution sanity check (SM held-out 2% test split)
+# In-distribution sanity check (SM 2% split — see the note on sm_heldout:
+# this split was drawn from a different file than the one SFT trained on)
 python scripts/04_eval_ood.py --model-path ... --dataset sm --n-sm-samples 20
 
 # Single-instance debug

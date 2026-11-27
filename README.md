@@ -308,6 +308,8 @@ JSSP-SLM-raw/
   06_earlier_runs/         earlier evaluation output, kept for the record
   07_checkpoint_selection/ the completed epoch's final checkpoint on the main
                            grid, with its console log
+  08_test2b/               the reward design run from that checkpoint, both
+                           arms, with and without the per-constraint penalty
 ```
 
 The training logs are small, so they are in this repository under
